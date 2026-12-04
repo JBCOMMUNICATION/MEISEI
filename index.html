@@ -14,6 +14,17 @@ body{margin:0;background:#eef3f0;color:#111;font:16px/1.55 "Noto Sans JP",sans-s
 .msg h1{font-size:24px;margin:0 0 8px}
 .box{background:#fff;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.08);overflow:hidden}
 .hint{font-size:13px;color:#4b5a53;margin:0 0 10px;text-align:center}
+.card{background:#fff;border-radius:16px;padding:28px 22px;max-width:420px;margin:12vh auto 0;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.card h1{margin:0;font-size:30px;line-height:1.1}.sub{margin:4px 0 18px;color:#00804f;font-weight:600}
+.card label{display:block;font-size:14px;color:#3b4842;margin-bottom:12px}
+.card input{display:block;width:100%;margin-top:4px;font:16px inherit;min-height:48px;padding:10px 12px;border:1.5px solid #cdd8d2;border-radius:10px}
+.card input:focus{outline:3px solid #00a86b;outline-offset:1px}
+.go{width:100%;min-height:50px;border:0;border-radius:10px;background:#00a86b;color:#04140d;font:700 17px inherit;cursor:pointer;margin-top:4px}
+.err{color:#b3261e;font-size:14px;margin:0 0 10px}.hint2{font-size:13px;color:#4b5a53;margin:16px 0 0;text-align:center}
+.bar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px;font-size:16px}.bar b{font-size:18px}
+.lo{border:1.5px solid #111;background:#fff;border-radius:10px;min-height:40px;padding:0 14px;font:600 14px inherit;cursor:pointer}
+.lh{font-size:22px;margin:4px 0 12px}.ml{display:grid;gap:10px}
+.mi{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1.5px solid #d6e2dc;border-radius:12px;padding:16px;font:16px inherit;cursor:pointer;text-align:left}.mi b{font-size:19px}.mi span{color:#00804f;font-weight:600;white-space:nowrap}
 /* ---- the slip (always paper: white/black) ---- */
 .slip{width:794px;background:#fff;color:#111;padding:40px 44px;font:13px/1.4 "Noto Sans JP","Schibsted Grotesk",sans-serif;color-scheme:light}
 .slip .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #00a86b;padding-bottom:10px}
@@ -58,24 +69,42 @@ const z=v=>Number(v)?yen(v):'';
 function rows(items){const out=[];for(let i=0;i<items.length;i+=6){const ch=items.slice(i,i+6);while(ch.length<6)ch.push(['','']);out.push('<tr class="l">'+ch.map(c=>'<td>'+esc(c[0])+'</td>').join('')+'</tr><tr class="v">'+ch.map(c=>'<td>'+esc(c[1])+'</td>').join('')+'</tr>')}return out}
 function block(t,items,cls){const r=rows(items);return '<table class="g '+(cls||'')+'"><tbody>'+r.map((x,i)=>i?x:x.replace('<tr class="l">','<tr class="l"><th class="sec" rowspan="'+r.length*2+'">'+t+'</th>')).join('')+'</tbody></table>'}
 function slip(P){
-  const [v,ym,co,code,name,A,Pay,D,gross,ded,net,note,shonin,tanto,pday]=P;const [Y,M]=String(ym).split('-').map(Number);
+  const [v,ym,co,code,name,A,Pay,D,gross,ded,net,note,shonin,tanto,pday,pfull]=P;const [Y,M]=String(ym).split('-').map(Number);const pf=/^\d{4}-\d{2}-\d{2}$/.test(pfull||'')?pfull.split('-').map(Number):[Y,M,pday];
   const att=[['出勤日数',A[0]?A[0]+' 日':''],['欠勤日数',A[1]?A[1]+' 日':''],['残業時間',A[2]?A[2]+' h':''],['休日出勤',A[3]?A[3]+' h':''],['深夜時間',A[4]?A[4]+' h':''],['所定時間',A[5]?A[5]+' h':'']];
   const pay=[['基本給',z(Pay[0])],['役職手当',z(Pay[1])],['住宅手当',z(Pay[2])],['家族手当',z(Pay[3])],['その他手当',z(Pay[4])],['時間外手当',z(Pay[5])],['休日手当',z(Pay[6])],['深夜手当',z(Pay[7])],['通勤手当(非課税)',z(Pay[8])],['その他支給',z(Pay[9])],['欠勤控除',Pay[10]?'-'+yen(Pay[10]):''],['総支給額',yen(gross)]];
   const dd=[['健康保険',z(D[0])],['介護保険',z(D[1])],['子育て支援金',z(D[2])],['厚生年金',z(D[3])],['雇用保険',z(D[4])],['社会保険計',yen(D[0]+D[1]+D[2]+D[3]+D[4])],['所得税',z(D[5])],[note||'その他控除',z(D[6])],['年末調整',D[7]?(D[7]>0?'+':'')+yen(D[7]):''],['',''],['',''],['控除合計',yen(ded)]];
-  return '<div class="hd"><div class="ttl">給与明細書<small>Pay statement</small></div><div class="per">'+Y+'年'+M+'月分<small>支給日 '+Y+'年'+M+'月'+pday+'日</small></div></div>'
+  return '<div class="hd"><div class="ttl">給与明細書<small>Pay statement</small></div><div class="per">'+Y+'年'+M+'月分<small>支給日 '+pf[0]+'年'+pf[1]+'月'+pf[2]+'日</small></div></div>'
   +'<div class="who"><div><div class="nm">'+esc(name)+'<span>様</span></div><div class="meta">社員番号 '+esc(code)+'</div></div><div class="co"><b>'+esc(co)+'</b></div></div>'
   +block('勤怠',att)+block('支給',pay)+block('控除',dd,'ded')
   +'<div class="tot"><div><span>総支給額</span><b>¥'+yen(gross)+'</b></div><div><span>控除合計</span><b>¥'+yen(ded-(D[7]||0))+'</b></div><div><span>差引支給額 (振込額)</span><b>¥'+yen(net)+'</b></div></div>'
   +'<div class="sign"><div></div><div class="hk"><div>承認'+(shonin?'<span class="tn">'+esc(shonin)+'</span>':'')+'</div><div>担当'+(tanto?'<span class="tn">'+esc(tanto)+'</span>':'')+'</div><div>受領</div></div></div>';
 }
 const root=document.getElementById('root');
-function show(){
-  const h=(location.hash||'').replace(/^#/,'');
-  let P=null;try{if(h[0]==='s')P=dec(h.slice(1))}catch(e){}
-  if(!P){root.innerHTML='<div class="msg"><h1>給与明細</h1><p>給与明細書のQRコードを、スマホのカメラで読み取ってください。</p><p style="font-size:14px;color:#4b5a53">বেতন স্লিপের QR কোড ফোনের ক্যামেরা দিয়ে স্ক্যান করুন।</p></div>';return}
-  root.innerHTML='<p class="hint">この画面はQRコードの内容から表示しています · QR থেকে দেখানো হচ্ছে</p><div class="box" id="bx"><div class="slip" id="sl">'+slip(P)+'</div></div>';fit();
-}
+const td=new TextDecoder(),te=new TextEncoder();let CR=null,DATA=null,LIST=null;
+function ub(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function key(id,pw){const b=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('jbc-meisai|'+id),iterations:150000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt'])}
+async function open1(k,blob){const u=ub(blob);return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))))}
+function qrHash(){const h=(location.hash||'').slice(1);const m=/^e([^.]+)\.([A-Za-z0-9_-]+)$/.exec(h);return m?{id:decodeURIComponent(m[1]),blob:m[2]}:null}
+function loginView(err){const q=qrHash();
+  root.innerHTML=`<div class="card"><h1>給与明細</h1><p class="sub">ログイン · লগইন</p>
+  <form id="lf"><label>ID<input id="li" autocomplete="username" autocapitalize="none" value="${esc(q?q.id:'')}" required></label>
+  <label>パスワード · Password<input id="lp" type="password" autocomplete="current-password" autocapitalize="none" required></label>
+  ${err?`<p class="err">${esc(err)}</p>`:''}<button class="go" type="submit">ログイン</button></form>
+  <p class="hint2">IDとパスワードは会社から配られたものを入力してください。<br>কোম্পানি থেকে পাওয়া ID আর পাসওয়ার্ড দিন।</p></div>`;
+  document.getElementById('lf').addEventListener('submit',e=>{e.preventDefault();login(document.getElementById('li').value.trim().toLowerCase(),document.getElementById('lp').value.trim())});
+  (q?document.getElementById('lp'):document.getElementById('li')).focus();}
+async function login(id,pw){root.querySelector('.go').textContent='確認中…';let k;try{k=await key(id,pw)}catch(e){loginView('このブラウザでは開けません');return}
+  const q=qrHash();let qp=null;if(q&&q.id===id){try{qp=await open1(k,q.blob)}catch(e){loginView('IDまたはパスワードが違います · ID বা পাসওয়ার্ড ভুল');return}}
+  let all=null;try{if(!DATA){const r=await fetch('slips.json?t='+Date.now(),{cache:'no-store'});if(r.ok)DATA=await r.json()}if(DATA&&DATA.u&&DATA.u[id])all=await open1(k,DATA.u[id])}catch(e){if(!qp){loginView('IDまたはパスワードが違います · ID বা পাসওয়ার্ড ভুল');return}}
+  if(!qp&&!all){loginView('IDまたはパスワードが違います · ID বা পাসওয়ার্ড ভুল');return}
+  CR=id;LIST=all?all.slips:[];if(qp){showSlip(qp)}else listView(all.name)}
+function listView(name){root.innerHTML=`<div class="bar"><span><b>${esc(name||'')}</b> 様</span><button class="lo" id="lo">ログアウト</button></div><h2 class="lh">給与明細一覧 · আপনার স্লিপ</h2>
+  ${LIST.length?'<div class="ml">'+LIST.map((P,i)=>{const [Y,M]=String(P[1]).split('-').map(Number);return `<button class="mi" data-i="${i}"><b>${Y}年${M}月分</b><span>差引支給額 ¥${yen(P[10])}</span></button>`}).join('')+'</div>':'<p class="hint2">まだ明細がありません · এখনো কোনো স্লিপ নেই</p>'}`;
+  root.querySelectorAll('.mi').forEach(b=>b.addEventListener('click',()=>showSlip(LIST[+b.dataset.i])));document.getElementById('lo').addEventListener('click',logout)}
+function showSlip(P){root.innerHTML=`<div class="bar"><button class="lo" id="bk">${LIST&&LIST.length?'← 一覧':'← 戻る'}</button><button class="lo" id="lo">ログアウト</button></div><div class="box" id="bx"><div class="slip" id="sl">${slip(P)}</div></div>`;fit();
+  document.getElementById('bk').addEventListener('click',()=>{if(LIST&&LIST.length)listView(P[4]);else logout()});document.getElementById('lo').addEventListener('click',logout);scrollTo(0,0)}
+function logout(){CR=null;LIST=null;if(location.hash)history.replaceState(null,'',location.pathname);loginView()}
 function fit(){const b=document.getElementById('bx'),s=document.getElementById('sl');if(b&&s)s.style.zoom=Math.min(1,b.clientWidth/794)}
-new ResizeObserver(fit).observe(root);window.addEventListener('hashchange',show);show();
+new ResizeObserver(fit).observe(root);window.addEventListener('hashchange',()=>loginView());loginView();
 }
 </script></body></html>
